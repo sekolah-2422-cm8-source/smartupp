@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dashboard Analisis Peperiksaan / Ujian SMK Karak</title>
-<meta name="description" content="Dashboard analisis prestasi dan markah peperiksaan SMK Karak (UP1, UPSA, PPSA, PPC)">
+<meta name="description" content="Dashboard analisis prestasi dan markah peperiksaan SMK Karak (UP1, UPSA, PPSA, PASA, PPC)">
 <meta name="theme-color" content="#0A2347">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -252,15 +252,17 @@ const cls=g=>g<=4?'g1':g<=5.5?'g2':g<=7?'g3':g<=8.5?'g4':'g5';
 const f1=x=>(+x).toFixed(1),f2=x=>(+x).toFixed(2);
 
 // ===== Sambungan langsung ke Google Sheets (Terbit ke web, CSV) =====
-// Sambungan langsung: PPC T5, PPSA T4 dan T5. Set lain (UP1, UPSA) memakai salinan tertanam dalam DATA di atas.
+// Sambungan langsung: PPC T5, PPSA T4 dan T5, PASA T4. Set lain (UP1, UPSA) memakai salinan tertanam dalam DATA di atas.
 // Untuk menyambung set lain, tambah baris di bawah, contoh 'PPSA-5':{k:P2+'GID',s:P2+'GID',l:P2+'GID'}
 // k = ANALISIS KESELURUHAN, s = ANALISIS SUBJEK, l = ANALISIS LMS (susun atur PPC/PPSA)
 const P='https://docs.google.com/spreadsheets/d/e/2PACX-1vRrwUwr9S4VYMnsTECWoeBWQXsNje1cDnyZDaP0Ql4COFtIeql3D7LFqyLwqfN6sYttc7vANoNXFWvP/pub?single=true&output=csv&gid=';
 const PB=id=>'https://docs.google.com/spreadsheets/d/e/'+id+'/pub?single=true&output=csv&gid=';
 const P5=PB('2PACX-1vSzCfoivTYohofUNUWeKdbtEVSyqNL1ICeex7eR4oq5oRTE_7a-rYA_Vomn4Qc2JQ'),P4=PB('2PACX-1vQUGIfrpVDFd31uFBsTPJ955iia-FKjuuYac4Wp5-bSmxviZjcAMDJRdhs_Ma-q6w');
+const PA=PB('2PACX-1vTVr-LaYXVvAwUtUtjBc5xh1gN86ijB43PgA0kjW7UflnjifhmjsMCceyUeTQquPg');
 const SRC={'2026-PPC-5':{k:P+'980123730',s:P+'2122373761',l:P+'1612915030'},
  '2026-PPSA-5':{k:P5+'1901299807',s:P5+'836939725',l:P5+'1199594734'},
- '2026-PPSA-4':{k:P4+'58764544',s:P4+'950065681',l:P4+'57621810'}};
+ '2026-PPSA-4':{k:P4+'58764544',s:P4+'950065681',l:P4+'57621810'},
+ '2026-PASA-4':{k:PA+'996525488',s:PA+'891316148',l:PA+'1316898308'}};
 const BASE_SRC={...SRC};let REMOTE={};
 function lsGet(){try{return JSON.parse(localStorage.getItem('smkkarak_dyn')||'{}')}catch(e){return{}}}
 function applySrc(){Object.keys(SRC).forEach(k=>delete SRC[k]);Object.assign(SRC,BASE_SRC);[CFG.pautan||{},REMOTE,lsGet()].forEach(p=>Object.entries(p).forEach(([y,m])=>Object.entries(m||{}).forEach(([k,v])=>{if(v&&v.k&&v.s&&v.l)SRC[y+'-'+k.toUpperCase()]={k:String(v.k).trim(),s:String(v.s).trim(),l:String(v.l).trim()}})))}
@@ -325,10 +327,10 @@ async function loadLive(quiet){
   if(!quiet){btn.disabled=false;btn.classList.remove('spin')}
   render();
 }
-const EXN={UP1:'UP1',UPSA:'UPSA',PPSA:'PPSA',PPC:'PPC'};
+const EXN={UP1:'UP1',UPSA:'UPSA',PPSA:'PPSA',PASA:'PASA',PPC:'PPC'};
 const FN={0:'Peralihan',1:'Tingkatan 1',2:'Tingkatan 2',3:'Tingkatan 3',4:'Tingkatan 4',5:'Tingkatan 5'};
-const VALID={UP1:[4,5],UPSA:[0,1,2,3],PPSA:[4,5],PPC:[5]};
-const ORD=['UP1','UPSA','PPSA','PPC'];
+const VALID={UP1:[4,5],UPSA:[0,1,2,3],PPSA:[4,5],PASA:[4],PPC:[5]};
+const ORD=['UP1','UPSA','PPSA','PASA','PPC'];
 const KF=()=>S.y+'-'+S.ex+'-'+S.f;
 const AV=(y,e,f)=>!!(DATA[y+'-'+e+'-'+f]||SRC[y+'-'+e+'-'+f]);
 function defY(){const a=YEARS.filter(y=>ORD.some(e=>VALID[e].some(f=>AV(y,e,f))));return a.length?Math.max(...a):YEARS[0]}
@@ -360,7 +362,7 @@ const SFX={tap:()=>beep(620,.07),tab:()=>beep(780,.06,'triangle'),open:()=>{beep
 const ICON_ON='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',ICON_OFF='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
 function sndUi(){const b=$('snd');b.innerHTML=SND?ICON_ON:ICON_OFF;b.setAttribute('aria-pressed',SND);b.title=SND?'Bunyi hidup':'Bunyi mati'}
 // ===== Tema ikut peperiksaan =====
-const TH={UP1:['#2563EB','#06B6D4','#3B82F6'],UPSA:['#059669','#65A30D','#10B981'],PPSA:['#EA580C','#F59E0B','#F97316'],PPC:['#DB2777','#7C3AED','#EC4899']};
+const TH={UP1:['#2563EB','#06B6D4','#3B82F6'],UPSA:['#059669','#65A30D','#10B981'],PPSA:['#EA580C','#F59E0B','#F97316'],PASA:['#0D9488','#14B8A6','#0891B2'],PPC:['#DB2777','#7C3AED','#EC4899']};
 function theme(){const mm=document.querySelector('meta[name=theme-color]');if(mm)mm.content='#0A2347';return;const t=TH[S.ex]||TH.UP1,r=document.documentElement.style;r.setProperty('--a1',t[0]);r.setProperty('--a2',t[1]);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t[0]}
 // ===== Tab =====
 const TABS_N=[['r','Ringkasan'],['j','Jadual'],['b','Banding']],TABS_S=[['r','Ringkasan'],['j','Jadual']];
@@ -392,7 +394,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('sheet-m').hidden=true;$('adm-m').hidden=true;$('login-m').hidden=true}});
 // ===== Panel admin =====
-const SHARED=!!CFG.pusat,ADMK=['PPC-5','PPSA-4','PPSA-5'];
+const SHARED=!!CFG.pusat,ADMK=['PPC-5','PPSA-4','PPSA-5','PASA-4'];
 const ok=u=>/^https:\/\/docs\.google\.com\/spreadsheets\/.+output=csv/i.test(u);
 function amsg(t,bad){const m=$('aMsg');m.textContent=t;m.style.color=bad?'var(--re)':'var(--te)'}
 function admFill(){const k=$('aY').value+'-'+$('aE').value,s=SRC[k]||{};$('aK').value=s.k||'';$('aS').value=s.s||'';$('aL').value=s.l||'';amsg('')}
